@@ -1,468 +1,565 @@
-<div align="center">
+# NEURALIQ
 
-# 🧠 NEURALIQ
-### AI-Powered Real-Time Collaborative Workspace
+NEURALIQ is a web application for AI chat, document Q&A, and shared team workspaces.
 
-*Your team thinks here..*
+## Contents
 
-[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-nerual--ai.vercel.app-7c3aed?style=for-the-badge&logoColor=white)](https://nerual-ai.vercel.app)
-[![Backend](https://img.shields.io/badge/🚀%20Backend%20API-Live%20on%20Render-06b6d4?style=for-the-badge)](https://nerual-ai.onrender.com)
-[![GitHub](https://img.shields.io/badge/GitHub-Raju--CS8%2FNerual.ai-181717?style=for-the-badge&logo=github)](https://github.com/Raju-CS8/Nerual.ai)
-[![Tests](https://img.shields.io/badge/Tests-30%2F30%20Passing-10b981?style=for-the-badge)](https://github.com/Raju-CS8/Nerual.ai)
-[![License](https://img.shields.io/badge/License-ISC-blue?style=for-the-badge)](LICENSE)
+- [Overview](#overview)
+- [Project objectives](#project-objectives)
+- [Implemented features](#implemented-features)
+- [Technology stack](#technology-stack)
+- [System architecture](#system-architecture)
+- [Data model](#data-model)
+- [API reference](#api-reference)
+- [Core technical details](#core-technical-details)
+- [Repository structure](#repository-structure)
+- [Outputs and demo assets](#outputs-and-demo-assets)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Testing](#testing)
+- [Deployment configuration](#deployment-configuration)
+- [Implementation notes](#implementation-notes)
+- [Author](#author)
 
-</div>
+## Overview
 
----
+NEURALIQ combines a React single-page interface with an Express API and MongoDB
+storage. Users can hold standalone AI conversations, upload documents for
+summaries and questions, and create shared workspaces with member management,
+workspace chat, and collaborative notes.
 
-## 📌 What Is NEURALIQ?
+The codebase includes a browser client, backend routes and services, Mongoose
+models, and backend tests. Live-service availability and hosted performance are
+not established by the repository.
 
-Most AI tools are **stateless, solo, and dumb about your documents.**
+## Project objectives
 
-NEURALIQ fixes all three — it's a full-stack SaaS platform where teams collaborate in shared AI workspaces, upload documents for intelligent Q&A, and chat with an AI that responds like Jarvis — always knowing who is speaking, what documents are loaded, and what was discussed before.
+The project blueprint describes these objectives, which are represented in the
+current application:
 
-> Built with React 19, Node.js, MongoDB, Socket.io, Groq LLaMA 3.3-70B, TipTap + Yjs, and RAG-style document chunking.
+- Provide shared workspaces for team chat and document collaboration.
+- Let users ask an AI assistant about uploaded documents.
+- Support workspace membership, presence, and role-based operations.
+- Track AI token usage and enforce plan limits.
+- Offer email/password authentication and Google OAuth.
 
----
+## Implemented features
 
-## ⚡ Quick Snapshot
+- **Authentication and profile:** email/password signup and login, JWT-protected
+  API requests, Google OAuth, profile-name updates, and avatar uploads.
+- **Standalone AI chat:** persistent chat history, rename/delete, Markdown
+  rendering, and client-side PDF or DOCX export.
+- **Document summaries and Q&A:** PDF, DOCX, and TXT extraction with an AI
+  summary; follow-up questions use supplied document text.
+- **Shared workspaces:** create or join with a share code, workspace chat,
+  document upload, notes, collaborator management, and chat-history clearing.
+- **Workspace document retrieval:** extracted text is split into overlapping
+  chunks and selected using keyword frequency before being sent as context to
+  the model.
+- **Realtime UI updates:** Socket.IO events cover workspace presence, messages,
+  typing indicators, and document-added notifications.
+- **Collaborative editor:** TipTap and Yjs provide a shared editor with presence
+  cursors. Notes are also sent to the API as HTML for storage.
+- **Plans and payments:** plan data is loaded from MongoDB; Razorpay order
+  creation, payment verification, webhook processing, transaction history, and
+  PDF receipts are implemented.
+- **Usage and admin views:** daily usage summaries and a monthly plan cap are
+  exposed by the API. Admin-only endpoints provide billing analytics,
+  transactions, and audit-log data.
+- **Theme and layout:** the client has a light/dark theme switch and
+  responsive navigation.
 
-| Category | Details |
-|---|---|
-| 🎯 Problem | AI tools lack memory, document awareness, and real-time collaboration |
-| 💡 Solution | Unified AI + Documents + Team workspace in one platform |
-| 🧠 AI Model | LLaMA 3.3-70B via Groq SDK |
-| ⚙️ Stack | React · Node.js · MongoDB · Socket.io · Yjs · Groq |
-| 🔥 Key Complexity | Real-time sync + RAG document context + identity-aware AI responses |
-| 🧪 Tests | 30/30 Jest tests passing |
-| 🚀 Deployed | Vercel (frontend) + Render (backend) + MongoDB Atlas |
+## Technology stack
 
----
+| Layer | Technologies | Verified use |
+|---|---|---|
+| Frontend | React, Vite, JavaScript/JSX | Client app and development/build scripts |
+| Styling | Tailwind CSS, PostCSS | Utility styles, theme tokens, and CSS processing |
+| Rich text / collaboration | TipTap, Yjs, `y-websocket` | Workspace editor and collaborative cursors |
+| Realtime | Socket.IO client and server; `ws` | Workspace events and a WebSocket relay |
+| Backend | Node.js, Express | HTTP API and server process |
+| Database | MongoDB, Mongoose | Persisted user, workspace, chat, plan, payment, usage, and audit data |
+| AI | Groq SDK | Chat, document summaries, and workspace answers use `openai/gpt-oss-120b` |
+| Authentication | `jsonwebtoken`, `bcryptjs`, Passport, Google OAuth | Bearer JWTs, password hashing, and Google sign-in |
+| Documents and receipts | `pdf-parse`, `mammoth`, `multer`, PDFKit | Text extraction, in-memory uploads, and PDF payment receipts |
+| Payments and email | Razorpay, Nodemailer | Order/payment flows and optional SMTP notifications |
+| Security / validation | Helmet, CORS, `express-rate-limit`, `express-validator` | HTTP headers, origin policy, request throttles, and payment request validation |
+| Testing / tooling | Jest, Supertest, Nodemon, ESLint | Backend tests, dev restart, and frontend linting |
+| Frontend utilities | `react-markdown`, `remark-gfm`, Recharts, jsPDF, `docx`, `file-saver`, Vercel Analytics | Markdown display, admin chart, chat exports, and analytics component |
 
-## 🚀 Core Features
+Dependency names are taken from the frontend/backend manifests and lockfiles;
+the table lists packages with corresponding code references.
 
-### 1. 🤖 Jarvis-Style AI — Knows Who Is Speaking
-The AI always responds to **whoever is currently sending the message**, not the last person who spoke. Even in shared workspaces with chat history from multiple users, the AI identifies the active user via JWT and addresses only them — like a real third person in the room.
+## System architecture
 
-### 2. 📄 RAG-Based Document Intelligence
-Documents are no longer limited to 8,000 characters. Uploaded files are split into overlapping chunks with a keyword-scoring retrieval engine that fetches only the most relevant sections per query — enabling accurate answers across 100+ page documents without a vector database.
+The browser uses JSON/multipart HTTP requests for application operations.
+Socket.IO carries workspace events separately from the REST API. The Yjs editor
+uses a WebSocket path handled by a custom `ws` relay. MongoDB stores application
+records; backend controllers call Groq for AI responses and summaries.
 
-```
-Upload PDF → Extract Full Text → Chunk with Overlap → Score by Query Keywords → Inject Top Chunks → Groq LLM
-```
+```mermaid
+flowchart LR
+    Browser["React client<br/>Vite"]
+    API["Express API<br/>routes + middleware + controllers"]
+    SIO["Socket.IO<br/>workspace events"]
+    YWS["WebSocket relay<br/>/yjs"]
+    DB[("MongoDB<br/>Mongoose models")]
+    Groq["Groq API<br/>openai/gpt-oss-120b"]
+    RZ["Razorpay"]
+    SMTP["SMTP server"]
 
-### 3. 🔴 Real-Time Collaborative Workspaces
-Teams join isolated rooms via a share code (`NEURO-XXXXX`). Everything syncs instantly via Socket.io — messages, document uploads, typing indicators, presence avatars, and AI responses.
-
-### 4. ✏️ Collaborative Rich Text Editor
-A TipTap + Yjs CRDT-powered editor inside every workspace. Multiple users can write notes simultaneously — changes sync in real-time across all connected clients via a custom Yjs WebSocket server.
-
-### 5. 🔐 Role-Based Access Control (Backend Enforced)
-Roles are not cosmetic — they are enforced on every backend route:
-
-| Role | Permissions |
-|---|---|
-| Owner | Full access — delete workspace, rename, manage all |
-| Admin | Delete documents, remove collaborators |
-| Developer / Designer / Analyst / Manager | Chat, upload documents |
-| Viewer | Read-only — chat only |
-
-### 6. 📊 Usage Analytics Dashboard
-Live token consumption tracking with a 7-day SVG area chart, document counter, plan status (Free/Pro), and automatic warnings at 80% and 100% token usage.
-
-### 7. 🔑 Dual Authentication
-Email/password with bcrypt hashing + Google OAuth 2.0 SSO via Passport.js. JWT tokens are verified on every protected route with automatic expiry handling on the frontend.
-
-### 8. 👥 Team Management Panel
-Aggregated teammate directory across all workspaces. Owners can assign roles, update status (Online/Busy/Offline), and remove collaborators. All changes persist to MongoDB.
-
----
-
-## 🏗️ System Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    BROWSER (React 19 SPA)                   │
-│                                                             │
-│  Pages: Dashboard · Chat · Files · Workspace · Team        │
-│  Real-time: Socket.io Client                               │
-│  Collab Editor: TipTap + Yjs WebsocketProvider            │
-└──────────────────┬──────────────────┬───────────────────────┘
-                   │ REST API          │ WebSocket
-                   ▼                  ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  EXPRESS.JS BACKEND (Node.js)               │
-│                                                             │
-│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐  │
-│  │ Controllers │  │  Middleware  │  │   Socket.io      │  │
-│  │ auth        │  │ JWT protect  │  │   Workspace rooms│  │
-│  │ chat        │  │ roleMiddle   │  │   Typing events  │  │
-│  │ workspace   │  │ rateLimiter  │  │   Presence sync  │  │
-│  │ files       │  │ CORS         │  └──────────────────┘  │
-│  └─────────────┘  └──────────────┘                         │
-│                                                             │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │              Yjs WebSocket Server (/yjs)            │   │
-│  │         CRDT sync for collaborative editor         │   │
-│  └─────────────────────────────────────────────────────┘   │
-└──────────────────┬──────────────────────────────────────────┘
-                   │
-         ┌─────────┴──────────┐
-         ▼                    ▼
-┌─────────────────┐  ┌────────────────────┐
-│  MongoDB Atlas  │  │    Groq API        │
-│                 │  │  LLaMA 3.3-70B     │
-│  Users          │  │                    │
-│  Chats          │  │  RAG context       │
-│  Workspaces     │  │  injected per      │
-│  Usage logs     │  │  query             │
-└─────────────────┘  └────────────────────┘
+    Browser -->|"HTTP / JSON / multipart"| API
+    Browser <-->|"Socket.IO events"| SIO
+    Browser <-->|"Yjs WebSocket messages"| YWS
+    API <--> DB
+    API -->|"chat, document summary / Q&A"| Groq
+    API <-->|"orders, payment verification / webhook"| RZ
+    API -.->|"payment notifications when configured"| SMTP
 ```
 
----
+Express, Socket.IO, and the Yjs WebSocket upgrade handler are initialized by
+the same Node.js server process.
 
-## 🔄 Key System Flows
+### Request and data flow
 
-### Authentication Flow
-```
-Email/Password ──► bcrypt verify ──► JWT sign ──► Return token
-Google OAuth   ──► Passport.js  ──► Find/Create user ──► JWT ──► Redirect with token
-```
+1. The client stores its JWT in browser local storage and sends it as a Bearer
+   token to protected REST endpoints.
+2. Express route middleware authenticates requests and, where configured,
+   applies usage limits or workspace/admin role checks.
+3. Controllers read/write Mongoose models. AI-facing controllers build prompts
+   and call the Groq SDK.
+4. Workspace events are emitted to Socket.IO rooms. The collaborative editor
+   exchanges Yjs updates over `/yjs`; notes HTML is separately saved through
+   workspace REST endpoints.
+5. Payment routes create local `Payment` records and use Razorpay signatures
+   for checkout verification and webhooks.
 
-### RAG Document Flow
-```
-File Upload
-    │
-    ▼
-Extract full text (pdf-parse / mammoth)
-    │
-    ▼
-chunkText() — split into 1500-char chunks with 200-char overlap
-    │
-    ▼
-Store chunks[] in MongoDB alongside extractedText
-    │
-    ▼ (on each chat message)
-retrieveRelevantChunks() — keyword score each chunk against query
-    │
-    ▼
-Top 3 chunks per document injected into Groq system prompt
-    │
-    ▼
-LLaMA 3.3-70B answers with full document context
-```
+## Data model
 
-### Real-Time Workspace Flow
-```
-User A joins ──► socket.join(workspaceId) ──► broadcast users_online
-User A types ──► emit('typing') ──► broadcast user_typing to room
-User A sends ──► POST /workspace/chat ──► Groq API ──► save to DB
-                      │
-                      ▼
-              emit('ai_response') ──► broadcast to all room members
-```
+The application uses seven Mongoose models. These are MongoDB collections;
+workspace collaborators, documents, and messages, and chat messages, are
+embedded subdocuments.
 
-### Collaborative Editor Flow
-```
-User opens Notes tab
-    │
-    ▼
-new Y.Doc() + WebsocketProvider connects to /yjs/workspace-{id}
-    │
-    ▼
-TipTap editor binds to Y.Doc (CRDT)
-    │
-    ▼
-Every keystroke syncs to all connected clients via Yjs protocol
-    │
-    ▼
-Colored cursors show each user's position in real-time
-```
+| Model | Fields and structure | Indexes / references |
+|---|---|---|
+| `User` | `name`, `email`, `password`, `googleId`, `avatar`, `plan`, `isAdmin`, `tokensUsed`, `monthlyTokensUsed`, `usageResetAt`, `documentsProcessed`, timestamps | `email` unique; `googleId` unique and sparse |
+| `Workspace` | `userId`, `name`, `shareCode`, `collaborators[]` (`userId`, `name`, `email`, `role`, `status`, `joinedAt`), `documents[]` (`fileName`, `extractedText`, `chunks[]`, uploader fields and time), `messages[]` (`role`, `content`, `userName`, `createdAt`), `notes`, timestamps | `userId` and collaborator/document uploader IDs reference `User`; `shareCode` unique |
+| `Chat` | `userId`, `title`, `messages[]` (`role`, `content`, `createdAt`), timestamps | `userId` references `User` |
+| `Usage` | `userId`, `date`, `tokensUsed`, `messagesCount`, `documentsCount`, timestamps | `userId` references `User`; unique compound `{ userId, date }` |
+| `Plan` | `planId`, `name`, `description`, `priceInPaise`, `currency`, `billingCycle`, `features[]`, `tokenLimit`, `isActive`, `sortOrder`, timestamps | `planId` unique/indexed; `isActive` indexed |
+| `Payment` | `userId`, `plan`, `orderId`, `paymentId`, `signature`, `amount`, `currency`, `status`, `receiptNumber`, `failureReason`, timestamps | `userId` references `User`; `orderId` unique; `paymentId` and `receiptNumber` unique+sparse; compound `{ userId, status, createdAt }` |
+| `AuditLog` | `eventType`, `userId`, `paymentId`, `ipAddress`, `userAgent`, `metadata`, timestamps | Optional references to `User` and `Payment`; indexes on `{ userId, createdAt }` and `{ eventType, createdAt }` |
 
----
+Workspace collaborator roles are `Admin`, `Developer`, `Designer`, `Analyst`,
+`Manager`, and `Viewer`; statuses are `Online`, `Offline`, and `Busy`. Message
+roles in `Chat` and `Workspace` are `user` and `assistant`.
 
-## 🛠️ Technology Stack
-
-### Frontend
-| Technology | Purpose |
-|---|---|
-| React 19 + Vite | Core framework + fast builds |
-| Tailwind CSS v3 | Glassmorphism dark UI + animations |
-| Socket.io Client | Real-time workspace sync |
-| TipTap v2 | Rich text collaborative editor |
-| Yjs + y-websocket | CRDT real-time sync protocol |
-| react-markdown | Markdown rendering for AI responses |
-| jspdf + docx | Chat export to PDF and Word |
-
-### Backend
-| Technology | Purpose |
-|---|---|
-| Node.js + Express 5 | REST API server |
-| MongoDB + Mongoose | Document database + schemas |
-| Socket.io | WebSocket room management |
-| Groq SDK (LLaMA 3.3-70B) | AI inference engine |
-| Passport.js + Google OAuth | SSO authentication |
-| JWT (jsonwebtoken) | Stateless route protection |
-| bcryptjs | Password hashing |
-| multer | Memory-buffer file uploads |
-| pdf-parse + mammoth | PDF and DOCX text extraction |
-| express-rate-limit | Route-level rate limiting |
-| Jest + Supertest | Backend testing (30/30 passing) |
-
----
-
-## 🧪 Test Coverage
-
-```bash
-npm test
-```
-
-```
-Test Suites: 4 passed, 4 total
-Tests:       30 passed, 30 total
-
-├── auth.test.js          — Signup, login, duplicate email, missing fields
-├── workspace.test.js     — Create, get, rename, delete + auth guards
-├── chunking.test.js      — RAG chunk splitting and keyword retrieval (unit)
-└── roleMiddleware.test.js — Owner / Admin / Viewer / Stranger enforcement
+```mermaid
+erDiagram
+    USER ||--o{ CHAT : owns
+    USER ||--o{ USAGE : has
+    USER ||--o{ PAYMENT : makes
+    USER ||--o{ WORKSPACE : owns
+    USER o|--o{ AUDIT_LOG : associated_with
+    PAYMENT o|--o{ AUDIT_LOG : referenced_by
+    PLAN ||--o{ PAYMENT : plan_slug
+    WORKSPACE {
+        ObjectId userId
+        String name
+        String shareCode
+        Array collaborators
+        Array documents
+        Array messages
+        String notes
+    }
+    USER {
+        String name
+        String email
+        String password
+        String googleId
+        String plan
+        Boolean isAdmin
+        Number monthlyTokensUsed
+    }
+    CHAT {
+        ObjectId userId
+        String title
+        Array messages
+    }
+    USAGE {
+        ObjectId userId
+        String date
+        Number tokensUsed
+        Number messagesCount
+        Number documentsCount
+    }
+    PLAN {
+        String planId
+        Number priceInPaise
+        String billingCycle
+        Number tokenLimit
+        Boolean isActive
+    }
+    PAYMENT {
+        ObjectId userId
+        String plan
+        String orderId
+        String paymentId
+        Number amount
+        String status
+    }
+    AUDIT_LOG {
+        String eventType
+        ObjectId userId
+        ObjectId paymentId
+        Object metadata
+    }
 ```
 
----
+`Payment.plan` stores the stable `Plan.planId` slug; it is not a MongoDB
+document reference. Plan values above are schema fields, not a claim about the
+current production database.
 
-## 📁 Project Structure
+## API reference
 
-```
-neuraliq/
+Protected endpoints require `Authorization: Bearer <JWT>`, except where noted.
+JSON response fields below are the successful response shape returned by the
+controller; error responses are generally `{ "error": "..." }`.
+
+### Health and authentication
+
+| Method | Path | Auth | Request | Successful response |
+|---|---|---|---|---|
+| GET | `/` | None | — | `{ status: "ok", message: ... }` |
+| POST | `/api/auth/signup` | None | JSON: `name`, `email`, `password` | `201 { success, token, user }` |
+| POST | `/api/auth/login` | None | JSON: `email`, `password` | `{ success, token, user }` |
+| GET | `/api/auth/me` | JWT | — | `{ success, user }` |
+| POST | `/api/auth/avatar` | JWT | Multipart field `avatar` (image, max 5 MB) | `{ success, user }` |
+| PATCH | `/api/auth/name` | JWT | JSON: `name` | `{ success, user }` |
+| GET | `/auth/google` | Passport OAuth | Starts Google OAuth flow | Redirect to Google |
+| GET | `/auth/google/callback` | Passport OAuth | Google callback | Redirect with JWT query parameter on success |
+
+### Standalone chat and files
+
+| Method | Path | Auth | Request | Successful response |
+|---|---|---|---|---|
+| POST | `/api/chat` | JWT + usage limit | JSON: `message`; optional `chatId`, `history[]` | `{ success, reply, tokensUsed, chatId }` |
+| GET | `/api/chat/history` | JWT | — | `{ success, chats }` |
+| GET | `/api/chat/stats` | JWT | — | `{ success, stats[] }` (daily usage records) |
+| GET | `/api/chat/usage-summary` | JWT | — | `{ success, plan, monthlyTokensUsed, tokenLimit, remaining, percentUsed, resetsOn }` |
+| GET | `/api/chat/:id` | JWT | Chat ID path parameter | `{ success, chat }` |
+| PATCH | `/api/chat/:id/rename` | JWT | JSON: `title` | `{ success, chat }` |
+| DELETE | `/api/chat/:id` | JWT | Chat ID path parameter | `{ success: true }` |
+| POST | `/api/files/upload` | JWT + usage limit | Multipart field `file` (PDF/TXT/DOCX, max 50 MB) | `{ success, fileName, summary, extractedText, tokensUsed }` |
+| POST | `/api/files/chat` | JWT + usage limit | JSON: `question`, `pdfText` | `{ success, reply, tokensUsed }` |
+
+### Workspaces
+
+All paths below are under `/api/workspace`.
+
+| Method | Path | Auth / role | Request | Successful response |
+|---|---|---|---|---|
+| GET | `/` | JWT | — | `{ success, workspaces }` |
+| POST | `/` | JWT | JSON: optional `name` | `{ success, workspace }` |
+| POST | `/join` | JWT | JSON: `shareCode` | `{ success, workspace }` |
+| POST | `/:workspaceId/chat` | JWT + workspace member | JSON: `message`; optional `history[]` | `{ success, reply }` |
+| POST | `/:workspaceId/documents` | JWT + workspace member | Multipart field `file` (PDF/TXT/DOCX, max 50 MB) | `{ success, workspace, message }` |
+| DELETE | `/:workspaceId/messages` | JWT + workspace member | — | `{ success: true }` |
+| DELETE | `/:workspaceId/leave` | JWT | Workspace ID path parameter | `{ success: true }` |
+| DELETE | `/:workspaceId/documents/:docIndex` | JWT + admin or owner | Document index path parameter | `{ success, workspace }` |
+| DELETE | `/:workspaceId/collaborator/:collabIndex` | JWT + admin or owner | Collaborator index path parameter | `{ success: true }` |
+| PATCH | `/:workspaceId/collaborator/:collabId/role` | JWT + admin or owner | JSON: optional `role`, `status` | `{ success, collaborator }` |
+| PATCH | `/:workspaceId/rename` | JWT + owner | JSON: `name` | `{ success, workspace }` |
+| DELETE | `/:workspaceId` | JWT + owner | Workspace ID path parameter | `{ success: true }` |
+| GET | `/:workspaceId/notes` | JWT + workspace member | — | `{ success, notes }` |
+| PATCH | `/:workspaceId/notes` | JWT + workspace member | JSON: `notes` | `{ success: true }` |
+
+### Plans, payments, and billing
+
+All paths below are under `/api/subscription`.
+
+| Method | Path | Auth | Request | Successful response |
+|---|---|---|---|---|
+| GET | `/plans` | None | — | `{ success, plans }` |
+| POST | `/create-order` | JWT | JSON: optional `planId` (defaults to `pro`) | `{ success, orderId, amount, currency, keyId, user }`; may return an already-purchased response |
+| POST | `/verify-payment` | JWT | JSON: `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` | `{ success, alreadyProcessed, message, user, transactionId, receiptNumber }` |
+| POST | `/downgrade` | JWT | — | `{ success, user }` |
+| GET | `/transactions` | JWT | — | `{ success, transactions }` |
+| GET | `/receipt/:transactionId` | JWT | MongoDB transaction ID path parameter | PDF response stream |
+| POST | `/webhook` | Razorpay signature, not JWT | Raw JSON body and `X-Razorpay-Signature` header | `{ received: true, outcome }` |
+
+### Admin billing
+
+All paths below are under `/api/admin` and require both a JWT and
+`isAdmin === true`.
+
+| Method | Path | Query parameters | Successful response |
+|---|---|---|---|
+| GET | `/overview` | — | `{ success, overview }` |
+| GET | `/revenue-chart` | `months` (default 6; clamped 1–24) | `{ success, chart }` |
+| GET | `/daily-revenue-chart` | `days` (default 30; clamped 1–90) | `{ success, chart }` |
+| GET | `/transactions` | `status` (`paid`, `failed`, `all`), `page`, `limit` | `{ success, transactions, total, page, totalPages }` |
+| GET | `/audit-logs` | `eventType`, `page`, `limit` | `{ success, logs, total, page, totalPages }` |
+
+## Core technical details
+
+### AI and document retrieval
+
+The standalone chat, standalone file, and workspace controllers call the Groq
+SDK with the model identifier `openai/gpt-oss-120b`. Workspace document text is
+split into 1,500-character chunks with a 200-character overlap. The retrieval
+helper counts occurrences of query words longer than three characters, selects
+top-scoring chunks, and restores document order before constructing the prompt.
+This is keyword scoring, not embedding/vector search.
+
+Standalone uploads use PDF parsing, DOCX text extraction, or UTF-8 text
+decoding. The summary prompt receives up to 4,000 characters from an 8,000
+character extracted-text preview. Workspace uploads store the first 8,000
+characters as a preview and store chunk arrays separately.
+
+### Authentication, authorization, and validation
+
+- Passwords are hashed with `bcryptjs` using 12 salt rounds.
+- REST authentication reads a Bearer JWT, verifies it, loads the user, and
+  removes the password field before attaching it to the request.
+- Workspace route middleware checks owner, admin, or member membership depending
+  on the endpoint. Admin billing uses the separate `User.isAdmin` flag.
+- Payment input is checked with `express-validator`. Checkout and webhook HMAC
+  signatures are compared with `crypto.timingSafeEqual`; webhook verification
+  uses the captured raw request body.
+- Avatar uploads are limited to 5 MB and image extensions; document routes
+  accept PDF, TXT, and DOCX in memory, up to 50 MB.
+- Helmet, a configured CORS origin list, and route-specific rate limiters are
+  configured in `backend/server.js`.
+- The server configures a general limit of 100 requests per 15 minutes,
+  authentication routes at 10 per 15 minutes, chat at 30 per minute, file
+  routes at 20 per hour, and payment order/verification at 15 per 15 minutes.
+
+### Usage, payments, and notifications
+
+Monthly token usage resets lazily when the user next reaches the usage-limit
+middleware in a new calendar month. The token cap is read from the active
+`Plan` record. The plan seeder's defaults are a Free plan with a 100,000-token
+monthly limit and a Pro plan priced at 9,900 paise with lifetime billing and no
+token cap; existing database plan records are not overwritten by the seeder.
+
+Payment processing stores local order/payment records, verifies signatures,
+handles duplicate webhook deliveries, and updates the user's plan after
+verification. SMTP payment emails are attempted only when the required email
+settings are present; email failures are logged and do not fail payment
+processing.
+
+### Realtime and error handling
+
+Socket.IO emits workspace presence, chat, typing, and document-added events.
+The Yjs WebSocket relay and Socket.IO server use separate transports. HTTP
+handlers return JSON errors for many failures; database connection failure
+causes the backend process to exit. There is no queue or separate worker
+process in the repository.
+
+## Repository structure
+
+```text
+.
 ├── backend/
-│   ├── __tests__/
-│   │   ├── auth.test.js
-│   │   ├── workspace.test.js
-│   │   ├── chunking.test.js
-│   │   └── roleMiddleware.test.js
-│   ├── config/
-│   │   ├── db.js
-│   │   └── passport.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── chatController.js
-│   │   ├── fileController.js
-│   │   └── workspaceController.js
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── roleMiddleware.js
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Chat.js
-│   │   ├── Workspace.js
-│   │   └── Usage.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── chatRoutes.js
-│   │   ├── fileRoutes.js
-│   │   ├── workspaceRoutes.js
-│   │   └── googleAuth.js
-│   └── server.js
-│
+│   ├── __tests__/       # Jest/Supertest tests
+│   ├── config/          # MongoDB, Passport, and Razorpay setup
+│   ├── controllers/     # HTTP handlers and business-flow orchestration
+│   ├── middleware/      # JWT, usage, payment validation, and role guards
+│   ├── models/          # Seven Mongoose schemas
+│   ├── routes/          # API and OAuth route definitions
+│   ├── scripts/         # Plan seeder and admin CLI
+│   ├── services/        # Payments, plans, receipts, email, audit, analytics
+│   ├── uploads/         # Two checked-in PDF files
+│   ├── utils/           # Receipt number and structured logger
+│   ├── package.json     # Backend scripts and dependencies
+│   ├── render.yaml      # Render backend service settings
+│   └── server.js        # Express, Socket.IO, Yjs relay, and startup
 └── frontend/
-    └── src/
-        ├── components/
-        │   ├── Sidebar.jsx
-        │   └── CollaborativeEditor.jsx
-        ├── hooks/
-        │   └── useSocket.js
-        ├── pages/
-        │   ├── Dashboard.jsx
-        │   ├── Chat.jsx
-        │   ├── Files.jsx
-        │   ├── Workspace.jsx
-        │   ├── Team.jsx
-        │   ├── Pricing.jsx
-        │   └── Settings.jsx
-        ├── App.jsx
-        └── api.js
+    ├── public/          # Favicon, icon symbols, and logo image assets
+    ├── src/
+    │   ├── assets/      # Hero art and Vite/React template assets
+    │   ├── components/  # Sidebar and collaborative editor
+    │   ├── hooks/       # Socket.IO hook
+    │   ├── pages/       # Dashboard, chat, files, workspace, team, admin, pricing, settings, login
+    │   ├── api.js       # HTTP client helpers
+    │   ├── App.jsx      # Session state and page selection
+    │   └── main.jsx     # React entry point
+    ├── index.html       # Vite HTML entry
+    ├── eslint.config.js # Frontend lint rules
+    ├── postcss.config.js # Tailwind CSS processing
+    ├── tailwind.config.js # Styling configuration
+    ├── package.json     # Frontend scripts and dependencies
+    ├── vercel.json      # SPA rewrite
+    └── vite.config.js   # Vite React plugin
 ```
 
----
+## Outputs and demo assets
 
-## 🗄️ Database Design
+The application returns JSON for chat and workspace operations, AI-generated
+chat replies and document summaries, and a streamed PDF receipt for a verified
+payment. The repository contains branding/template images and two PDF files in
+`backend/uploads/`; it does not contain application screenshots or a GIF demo.
+No live benchmark or AI-accuracy result is recorded in the source.
 
-### Collections & Key Fields
+## Setup
 
-```
-Users
-├── name, email, password (bcrypt)
-├── googleId, avatar (base64)
-├── plan (free | pro)
-├── tokensUsed, documentsProcessed
-└── timestamps
+### Prerequisites
 
-Workspaces
-├── userId (owner ref)
-├── name, shareCode (NEURO-XXXXX)
-├── collaborators[]
-│   ├── userId, name, email
-│   ├── role (Admin|Developer|Designer|Analyst|Manager|Viewer)
-│   └── status (Online|Offline|Busy)
-├── documents[]
-│   ├── fileName, extractedText
-│   ├── chunks[] (RAG)
-│   └── uploadedBy, uploadedAt
-└── messages[]
-    ├── role (user|assistant)
-    ├── content, userName
-    └── createdAt
+Install Node.js and npm. The repository does not declare supported Node.js/npm
+versions.
 
-Chats
-├── userId, title
-└── messages[] (role, content)
+<!-- TODO: add supported Node.js and npm versions; not found in repository -->
 
-Usage
-├── userId, date
-├── tokensUsed, messagesCount
-└── documentsCount
-```
+### Clone and install
 
----
-
-## 📡 API Reference
-
-### Auth Routes
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/signup` | Register new user |
-| POST | `/api/auth/login` | Login with email/password |
-| GET | `/api/auth/me` | Get current user |
-| POST | `/api/auth/avatar` | Upload profile picture |
-| PATCH | `/api/auth/name` | Update display name |
-| GET | `/auth/google` | Google OAuth redirect |
-
-### Chat Routes
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/chat` | Send message to AI |
-| GET | `/api/chat/history` | Get all chats |
-| GET | `/api/chat/:id` | Get single chat |
-| GET | `/api/chat/stats` | Get 7-day usage stats |
-| PATCH | `/api/chat/:id/rename` | Rename chat |
-| DELETE | `/api/chat/:id` | Delete chat |
-
-### File Routes
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/files/upload` | Upload + summarize document |
-| POST | `/api/files/chat` | Chat about uploaded document |
-
-### Workspace Routes
-| Method | Endpoint | Auth Required |
-|---|---|---|
-| GET | `/api/workspace` | Any member |
-| POST | `/api/workspace` | Authenticated |
-| POST | `/api/workspace/join` | Authenticated |
-| POST | `/api/workspace/:id/chat` | Member |
-| POST | `/api/workspace/:id/documents` | Member |
-| PATCH | `/api/workspace/:id/rename` | Owner only |
-| DELETE | `/api/workspace/:id` | Owner only |
-| DELETE | `/api/workspace/:id/documents/:index` | Admin or Owner |
-| DELETE | `/api/workspace/:id/collaborator/:index` | Admin or Owner |
-| PATCH | `/api/workspace/:id/collaborator/:collabId/role` | Admin or Owner |
-| DELETE | `/api/workspace/:id/leave` | Member |
-| DELETE | `/api/workspace/:id/messages` | Member |
-
----
-
-## ☁️ Deployment
-
-| Layer | Platform | URL |
-|---|---|---|
-| Frontend | Vercel | https://nerual-ai.vercel.app |
-| Backend | Render | https://nerual-ai.onrender.com |
-| Database | MongoDB Atlas | Managed cluster |
-| AI | Groq Cloud | LLaMA 3.3-70B |
-
----
-
-## ⚙️ Local Setup
-
-### 1. Clone Repository
 ```bash
 git clone https://github.com/Raju-CS8/Nerual.ai.git
-cd neuraliq
-```
+cd Nerual.ai
 
-### 2. Backend Setup
-```bash
 cd backend
 npm install
 ```
 
-Create `backend/.env`:
-```env
+Create `backend/.env` with the variable names needed by the integrations you
+intend to run. The checked-in `backend/.env.example` and
+`backend/.env.email.example` are empty.
+
+```dotenv
 PORT=5000
-MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/neuraliq
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=7d
-GROQ_API_KEY=gsk_your_groq_key
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/auth/google/callback
-FRONTEND_URL=http://localhost:5173
+MONGO_URI=<MongoDB connection URI>
+JWT_SECRET=<secret used to sign JWTs>
+JWT_EXPIRES_IN=<JWT expiry value>
+GROQ_API_KEY=<Groq API key>
+FRONTEND_URL=<allowed frontend origin>
+
+# Google OAuth
+GOOGLE_CLIENT_ID=<Google OAuth client ID>
+GOOGLE_CLIENT_SECRET=<Google OAuth client secret>
+GOOGLE_CALLBACK_URL=<OAuth callback URL>
+
+# Razorpay payments
+RAZORPAY_KEY_ID=<Razorpay key ID>
+RAZORPAY_KEY_SECRET=<Razorpay key secret>
+RAZORPAY_WEBHOOK_SECRET=<Razorpay webhook secret>
+
+# Optional SMTP payment email
+EMAIL_HOST=<SMTP host>
+EMAIL_PORT=<SMTP port>
+EMAIL_USER=<SMTP username>
+EMAIL_PASS=<SMTP password>
+EMAIL_SECURE=<true or false>
+EMAIL_FROM=<sender address>
 ```
+
+Start the backend from `backend/`:
 
 ```bash
 npm run dev
 ```
 
-### 3. Frontend Setup
+From the repository root, in a second terminal, install and start the frontend:
+
 ```bash
 cd frontend
 npm install
 ```
 
-Create `frontend/.env`:
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
-```
+Set `VITE_API_URL` and `VITE_SOCKET_URL` in the frontend environment if the
+backend is not at the client's local defaults (`http://localhost:5000/api`
+and `http://localhost:5000` respectively). Then run:
 
 ```bash
 npm run dev
 ```
 
-### 4. Run Tests
+`MONGO_URI` must point to a database the backend can connect to. Configure
+Google OAuth and Razorpay settings when using those flows. Keep all credentials
+outside source control.
+
+## Usage
+
+### Sign in and request an AI response
+
+After signing up or logging in through the client, the API returns a JWT. A
+standalone chat request uses that token:
+
 ```bash
-cd backend
+curl -X POST http://localhost:5000/api/chat ^
+  -H "Authorization: Bearer <JWT>" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"message\":\"Summarize the key idea\"}"
+```
+
+The response contains `success`, `reply`, `tokensUsed`, and `chatId`.
+
+### Create a workspace
+
+```bash
+curl -X POST http://localhost:5000/api/workspace ^
+  -H "Authorization: Bearer <JWT>" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"name\":\"Project workspace\"}"
+```
+
+The response includes the created workspace and its generated share code. A
+collaborator can submit that code to `POST /api/workspace/join`. Workspace
+members can upload documents and ask workspace chat questions through the
+routes listed in the [API reference](#api-reference).
+
+## Testing
+
+Backend tests use Jest and Supertest. From `backend/`:
+
+```bash
 npm test
 ```
 
----
+Some tests connect to MongoDB through `MONGO_URI`, create test records, and
+delete those records during cleanup. Use a dedicated test database, not a
+production database. Tests cover authentication, chunking/retrieval, payment
+signature checks, plan lookup, admin and workspace role middleware, usage-reset
+date logic, and workspace routes. The repository does not document a frontend
+test command or test suite.
 
-## ⚖️ Engineering Decisions
+## Deployment configuration
 
-| Decision | Reason | Trade-off |
-|---|---|---|
-| Keyword-based RAG (no vector DB) | Zero infra cost, fast setup | Less semantic accuracy vs embeddings |
-| Yjs CRDT over OT | Conflict-free merging, battle-tested | Slightly higher memory per session |
-| Socket.io rooms over WebRTC | Simpler server-side control | Server as relay (not P2P) |
-| JWT over sessions | Stateless, scales horizontally | Token revocation requires blacklist |
-| Groq over OpenAI | 10x faster inference, free tier | Fewer model options |
-| MongoDB over PostgreSQL | Flexible document schema | Less relational integrity |
+- `backend/render.yaml` declares a Node web service named `neuraliq-backend`,
+  with `npm install` as its build command and `node server.js` as its start
+  command.
+- `frontend/vercel.json` rewrites requests to `/`, supporting the frontend
+  single-page application.
+- The frontend provides `build` and `preview` npm scripts; the backend provides
+  `start`. No Docker configuration or CI workflow is present.
+- Runtime environment values must be configured by the deployment environment;
+  the Render YAML only sets `PORT`.
 
----
+## Implementation notes
 
-## 👨‍💻 Author
+These are observable caveats in the current repository, not claims about
+runtime incidents:
 
-**Raju**
-MCA Student · CHRIST (Deemed to be University), Bengaluru
-Specializing in Full-Stack Development & AI/ML Systems
+- The custom Yjs relay broadcasts each incoming frame to all connected Yjs
+  clients; it does not scope broadcasts by the workspace name in the URL.
+  Workspace-level isolation should not be inferred from the relay.
+- `CollaborativeEditor.jsx` fetches saved notes into local storage, but the
+  fetched value is not loaded into the newly created Yjs document/editor in the
+  current component.
+- Workspace note API endpoints permit any workspace member, while the editor
+  UI disables editing for a `Viewer`; route-level authorization and client-side
+  editor affordances are not identical.
+- The seeded Pro plan is a one-time 9,900-paise purchase, but Dashboard and
+  Settings contain display text saying ₹499/month. The pricing page reads plan
+  data from the database.
+- Dashboard insight/topic copy and some chart visuals are static UI content.
+  The Team activity list is built from stored document records, although the
+  view labels it “Live”; its “Active Now” figure is derived from teammate count.
+- The login screen displays a “Forgot password?” label, but no password reset
+  route or action is implemented.
+- The realtime Socket.IO/Yjs paths do not use the REST JWT middleware. Review
+  realtime authentication and workspace authorization separately before
+  relying on REST permissions to protect those channels.
 
-[![GitHub](https://img.shields.io/badge/GitHub-Raju--CS8-181717?style=flat&logo=github)](https://github.com/Raju-CS8)
+## Author
 
----
-
-<div align="center">
-
-**⭐ Star this repo if you found it valuable**
-
-*Built with purpose — not just to learn, but to ship.*
-
-</div>
+**Raju P** · [GitHub](https://github.com/Raju-CS8)
