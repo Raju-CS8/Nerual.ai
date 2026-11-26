@@ -1,27 +1,56 @@
+<a id="top"></a>
+
+<div align="center">
+
 # NEURALIQ
 
 NEURALIQ is a web application for AI chat, document Q&A, and shared team workspaces.
 
-## Contents
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 
-- [Overview](#overview)
-- [Project objectives](#project-objectives)
-- [Implemented features](#implemented-features)
-- [Technology stack](#technology-stack)
-- [System architecture](#system-architecture)
-- [Data model](#data-model)
-- [API reference](#api-reference)
-- [Core technical details](#core-technical-details)
-- [Repository structure](#repository-structure)
-- [Outputs and demo assets](#outputs-and-demo-assets)
-- [Setup](#setup)
-- [Usage](#usage)
-- [Testing](#testing)
-- [Deployment configuration](#deployment-configuration)
-- [Implementation notes](#implementation-notes)
-- [Author](#author)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+![Yjs](https://img.shields.io/badge/Yjs-6C47FF?style=for-the-badge)
+![TipTap](https://img.shields.io/badge/TipTap-0D0D0D?style=for-the-badge)
+![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)
+![Razorpay](https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white)
 
-## Overview
+![Vercel](https://img.shields.io/badge/Vercel_config-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Render_config-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+
+</div>
+
+---
+
+## 📑 Contents
+
+- [🌐 Overview](#overview)
+- [🎯 Project objectives](#project-objectives)
+- [✨ Implemented features](#implemented-features)
+- [🧰 Technology stack](#technology-stack)
+- [🏗️ System architecture](#system-architecture)
+- [🗄️ Data model](#data-model)
+- [📡 API reference](#api-reference)
+- [⚙️ Core technical details](#core-technical-details)
+- [📁 Repository structure](#repository-structure)
+- [🖼️ Outputs and demo assets](#outputs-and-demo-assets)
+- [🛠️ Setup](#setup)
+- [🚀 Usage](#usage)
+- [🧪 Testing](#testing)
+- [☁️ Deployment configuration](#deployment-configuration)
+- [📝 Implementation notes](#implementation-notes)
+- [👤 Author](#author)
+
+---
+
+<a id="overview"></a>
+
+## 🌐 Overview
 
 NEURALIQ combines a React single-page interface with an Express API and MongoDB
 storage. Users can hold standalone AI conversations, upload documents for
@@ -32,44 +61,56 @@ The codebase includes a browser client, backend routes and services, Mongoose
 models, and backend tests. Live-service availability and hosted performance are
 not established by the repository.
 
-## Project objectives
+---
+
+<a id="project-objectives"></a>
+
+## 🎯 Project objectives
 
 The project blueprint describes these objectives, which are represented in the
 current application:
 
-- Provide shared workspaces for team chat and document collaboration.
-- Let users ask an AI assistant about uploaded documents.
-- Support workspace membership, presence, and role-based operations.
-- Track AI token usage and enforce plan limits.
-- Offer email/password authentication and Google OAuth.
+- 👥 Provide shared workspaces for team chat and document collaboration.
+- 📄 Let users ask an AI assistant about uploaded documents.
+- 🛡️ Support workspace membership, presence, and role-based operations.
+- 📊 Track AI token usage and enforce plan limits.
+- 🔑 Offer email/password authentication and Google OAuth.
 
-## Implemented features
+---
 
-- **Authentication and profile:** email/password signup and login, JWT-protected
+<a id="implemented-features"></a>
+
+## ✨ Implemented features
+
+- 🔐 **Authentication and profile:** email/password signup and login, JWT-protected
   API requests, Google OAuth, profile-name updates, and avatar uploads.
-- **Standalone AI chat:** persistent chat history, rename/delete, Markdown
+- 💬 **Standalone AI chat:** persistent chat history, rename/delete, Markdown
   rendering, and client-side PDF or DOCX export.
-- **Document summaries and Q&A:** PDF, DOCX, and TXT extraction with an AI
+- 📄 **Document summaries and Q&A:** PDF, DOCX, and TXT extraction with an AI
   summary; follow-up questions use supplied document text.
-- **Shared workspaces:** create or join with a share code, workspace chat,
+- 👥 **Shared workspaces:** create or join with a share code, workspace chat,
   document upload, notes, collaborator management, and chat-history clearing.
-- **Workspace document retrieval:** extracted text is split into overlapping
+- 🔎 **Workspace document retrieval:** extracted text is split into overlapping
   chunks and selected using keyword frequency before being sent as context to
   the model.
-- **Realtime UI updates:** Socket.IO events cover workspace presence, messages,
+- ⚡ **Realtime UI updates:** Socket.IO events cover workspace presence, messages,
   typing indicators, and document-added notifications.
-- **Collaborative editor:** TipTap and Yjs provide a shared editor with presence
+- ✍️ **Collaborative editor:** TipTap and Yjs provide a shared editor with presence
   cursors. Notes are also sent to the API as HTML for storage.
-- **Plans and payments:** plan data is loaded from MongoDB; Razorpay order
+- 💳 **Plans and payments:** plan data is loaded from MongoDB; Razorpay order
   creation, payment verification, webhook processing, transaction history, and
   PDF receipts are implemented.
-- **Usage and admin views:** daily usage summaries and a monthly plan cap are
+- 📈 **Usage and admin views:** daily usage summaries and a monthly plan cap are
   exposed by the API. Admin-only endpoints provide billing analytics,
   transactions, and audit-log data.
-- **Theme and layout:** the client has a light/dark theme switch and
+- 🎨 **Theme and layout:** the client has a light/dark theme switch and
   responsive navigation.
 
-## Technology stack
+---
+
+<a id="technology-stack"></a>
+
+## 🧰 Technology stack
 
 | Layer | Technologies | Verified use |
 |---|---|---|
@@ -90,7 +131,11 @@ current application:
 Dependency names are taken from the frontend/backend manifests and lockfiles;
 the table lists packages with corresponding code references.
 
-## System architecture
+---
+
+<a id="system-architecture"></a>
+
+## 🏗️ System architecture
 
 The browser uses JSON/multipart HTTP requests for application operations.
 Socket.IO carries workspace events separately from the REST API. The Yjs editor
@@ -115,12 +160,23 @@ flowchart LR
     API -->|"chat, document summary / Q&A"| Groq
     API <-->|"orders, payment verification / webhook"| RZ
     API -.->|"payment notifications when configured"| SMTP
+
+    classDef client fill:#61DAFB,stroke:#20232A,color:#20232A,stroke-width:2px
+    classDef server fill:#68A063,stroke:#2F4F2C,color:#FFFFFF,stroke-width:2px
+    classDef realtime fill:#8B5CF6,stroke:#4C1D95,color:#FFFFFF,stroke-width:2px
+    classDef database fill:#47A248,stroke:#1B5E20,color:#FFFFFF,stroke-width:2px
+    classDef external fill:#F59E0B,stroke:#92400E,color:#1F2937,stroke-width:2px
+    class Browser client
+    class API server
+    class SIO,YWS realtime
+    class DB database
+    class Groq,RZ,SMTP external
 ```
 
 Express, Socket.IO, and the Yjs WebSocket upgrade handler are initialized by
 the same Node.js server process.
 
-### Request and data flow
+### 🔄 Request and data flow
 
 1. The client stores its JWT in browser local storage and sends it as a Bearer
    token to protected REST endpoints.
@@ -134,7 +190,11 @@ the same Node.js server process.
 5. Payment routes create local `Payment` records and use Razorpay signatures
    for checkout verification and webhooks.
 
-## Data model
+---
+
+<a id="data-model"></a>
+
+## 🗄️ Data model
 
 The application uses seven Mongoose models. These are MongoDB collections;
 workspace collaborators, documents, and messages, and chat messages, are
@@ -220,13 +280,17 @@ erDiagram
 document reference. Plan values above are schema fields, not a claim about the
 current production database.
 
-## API reference
+---
+
+<a id="api-reference"></a>
+
+## 📡 API reference
 
 Protected endpoints require `Authorization: Bearer <JWT>`, except where noted.
 JSON response fields below are the successful response shape returned by the
 controller; error responses are generally `{ "error": "..." }`.
 
-### Health and authentication
+### 🔐 Health and authentication
 
 | Method | Path | Auth | Request | Successful response |
 |---|---|---|---|---|
@@ -239,7 +303,7 @@ controller; error responses are generally `{ "error": "..." }`.
 | GET | `/auth/google` | Passport OAuth | Starts Google OAuth flow | Redirect to Google |
 | GET | `/auth/google/callback` | Passport OAuth | Google callback | Redirect with JWT query parameter on success |
 
-### Standalone chat and files
+### 💬 Standalone chat and files
 
 | Method | Path | Auth | Request | Successful response |
 |---|---|---|---|---|
@@ -253,7 +317,7 @@ controller; error responses are generally `{ "error": "..." }`.
 | POST | `/api/files/upload` | JWT + usage limit | Multipart field `file` (PDF/TXT/DOCX, max 50 MB) | `{ success, fileName, summary, extractedText, tokensUsed }` |
 | POST | `/api/files/chat` | JWT + usage limit | JSON: `question`, `pdfText` | `{ success, reply, tokensUsed }` |
 
-### Workspaces
+### 👥 Workspaces
 
 All paths below are under `/api/workspace`.
 
@@ -274,7 +338,7 @@ All paths below are under `/api/workspace`.
 | GET | `/:workspaceId/notes` | JWT + workspace member | — | `{ success, notes }` |
 | PATCH | `/:workspaceId/notes` | JWT + workspace member | JSON: `notes` | `{ success: true }` |
 
-### Plans, payments, and billing
+### 💳 Plans, payments, and billing
 
 All paths below are under `/api/subscription`.
 
@@ -288,7 +352,7 @@ All paths below are under `/api/subscription`.
 | GET | `/receipt/:transactionId` | JWT | MongoDB transaction ID path parameter | PDF response stream |
 | POST | `/webhook` | Razorpay signature, not JWT | Raw JSON body and `X-Razorpay-Signature` header | `{ received: true, outcome }` |
 
-### Admin billing
+### 🛡️ Admin billing
 
 All paths below are under `/api/admin` and require both a JWT and
 `isAdmin === true`.
@@ -301,9 +365,13 @@ All paths below are under `/api/admin` and require both a JWT and
 | GET | `/transactions` | `status` (`paid`, `failed`, `all`), `page`, `limit` | `{ success, transactions, total, page, totalPages }` |
 | GET | `/audit-logs` | `eventType`, `page`, `limit` | `{ success, logs, total, page, totalPages }` |
 
-## Core technical details
+---
 
-### AI and document retrieval
+<a id="core-technical-details"></a>
+
+## ⚙️ Core technical details
+
+### 🤖 AI and document retrieval
 
 The standalone chat, standalone file, and workspace controllers call the Groq
 SDK with the model identifier `openai/gpt-oss-120b`. Workspace document text is
@@ -317,7 +385,7 @@ decoding. The summary prompt receives up to 4,000 characters from an 8,000
 character extracted-text preview. Workspace uploads store the first 8,000
 characters as a preview and store chunk arrays separately.
 
-### Authentication, authorization, and validation
+### 🔒 Authentication, authorization, and validation
 
 - Passwords are hashed with `bcryptjs` using 12 salt rounds.
 - REST authentication reads a Bearer JWT, verifies it, loads the user, and
@@ -335,7 +403,7 @@ characters as a preview and store chunk arrays separately.
   authentication routes at 10 per 15 minutes, chat at 30 per minute, file
   routes at 20 per hour, and payment order/verification at 15 per 15 minutes.
 
-### Usage, payments, and notifications
+### 🔔 Usage, payments, and notifications
 
 Monthly token usage resets lazily when the user next reaches the usage-limit
 middleware in a new calendar month. The token cap is read from the active
@@ -349,7 +417,7 @@ verification. SMTP payment emails are attempted only when the required email
 settings are present; email failures are logged and do not fail payment
 processing.
 
-### Realtime and error handling
+### ⚡ Realtime and error handling
 
 Socket.IO emits workspace presence, chat, typing, and document-added events.
 The Yjs WebSocket relay and Socket.IO server use separate transports. HTTP
@@ -357,7 +425,11 @@ handlers return JSON errors for many failures; database connection failure
 causes the backend process to exit. There is no queue or separate worker
 process in the repository.
 
-## Repository structure
+---
+
+<a id="repository-structure"></a>
+
+## 📁 Repository structure
 
 ```text
 .
@@ -394,7 +466,11 @@ process in the repository.
     └── vite.config.js   # Vite React plugin
 ```
 
-## Outputs and demo assets
+---
+
+<a id="outputs-and-demo-assets"></a>
+
+## 🖼️ Outputs and demo assets
 
 The application returns JSON for chat and workspace operations, AI-generated
 chat replies and document summaries, and a streamed PDF receipt for a verified
@@ -402,16 +478,21 @@ payment. The repository contains branding/template images and two PDF files in
 `backend/uploads/`; it does not contain application screenshots or a GIF demo.
 No live benchmark or AI-accuracy result is recorded in the source.
 
-## Setup
+---
 
-### Prerequisites
+<a id="setup"></a>
 
-Install Node.js and npm. The repository does not declare supported Node.js/npm
-versions.
+## 🛠️ Setup
+
+### 📋 Prerequisites
+
+> [!NOTE]
+> Install Node.js and npm. The repository does not declare supported Node.js/npm
+> versions.
 
 <!-- TODO: add supported Node.js and npm versions; not found in repository -->
 
-### Clone and install
+### 📥 Clone and install
 
 ```bash
 git clone https://github.com/Raju-CS8/Nerual.ai.git
@@ -473,13 +554,18 @@ and `http://localhost:5000` respectively). Then run:
 npm run dev
 ```
 
-`MONGO_URI` must point to a database the backend can connect to. Configure
-Google OAuth and Razorpay settings when using those flows. Keep all credentials
-outside source control.
+> [!IMPORTANT]
+> `MONGO_URI` must point to a database the backend can connect to. Configure
+> Google OAuth and Razorpay settings when using those flows. Keep all credentials
+> outside source control.
 
-## Usage
+---
 
-### Sign in and request an AI response
+<a id="usage"></a>
+
+## 🚀 Usage
+
+### 🔑 Sign in and request an AI response
 
 After signing up or logging in through the client, the API returns a JWT. A
 standalone chat request uses that token:
@@ -493,7 +579,7 @@ curl -X POST http://localhost:5000/api/chat ^
 
 The response contains `success`, `reply`, `tokensUsed`, and `chatId`.
 
-### Create a workspace
+### 🏢 Create a workspace
 
 ```bash
 curl -X POST http://localhost:5000/api/workspace ^
@@ -507,7 +593,11 @@ collaborator can submit that code to `POST /api/workspace/join`. Workspace
 members can upload documents and ask workspace chat questions through the
 routes listed in the [API reference](#api-reference).
 
-## Testing
+---
+
+<a id="testing"></a>
+
+## 🧪 Testing
 
 Backend tests use Jest and Supertest. From `backend/`:
 
@@ -515,14 +605,19 @@ Backend tests use Jest and Supertest. From `backend/`:
 npm test
 ```
 
-Some tests connect to MongoDB through `MONGO_URI`, create test records, and
-delete those records during cleanup. Use a dedicated test database, not a
-production database. Tests cover authentication, chunking/retrieval, payment
-signature checks, plan lookup, admin and workspace role middleware, usage-reset
-date logic, and workspace routes. The repository does not document a frontend
-test command or test suite.
+> [!CAUTION]
+> Some tests connect to MongoDB through `MONGO_URI`, create test records, and
+> delete those records during cleanup. Use a dedicated test database, not a
+> production database. Tests cover authentication, chunking/retrieval, payment
+> signature checks, plan lookup, admin and workspace role middleware, usage-reset
+> date logic, and workspace routes. The repository does not document a frontend
+> test command or test suite.
 
-## Deployment configuration
+---
+
+<a id="deployment-configuration"></a>
+
+## ☁️ Deployment configuration
 
 - `backend/render.yaml` declares a Node web service named `neuraliq-backend`,
   with `npm install` as its build command and `node server.js` as its start
@@ -534,10 +629,15 @@ test command or test suite.
 - Runtime environment values must be configured by the deployment environment;
   the Render YAML only sets `PORT`.
 
-## Implementation notes
+---
 
-These are observable caveats in the current repository, not claims about
-runtime incidents:
+<a id="implementation-notes"></a>
+
+## 📝 Implementation notes
+
+> [!WARNING]
+> These are observable caveats in the current repository, not claims about
+> runtime incidents:
 
 - The custom Yjs relay broadcasts each incoming frame to all connected Yjs
   clients; it does not scope broadcasts by the workspace name in the URL.
@@ -560,6 +660,14 @@ runtime incidents:
   realtime authentication and workspace authorization separately before
   relying on REST permissions to protect those channels.
 
-## Author
+---
+
+<a id="author"></a>
+
+## 👤 Author
 
 **Raju P** · [GitHub](https://github.com/Raju-CS8)
+
+[![GitHub](https://img.shields.io/badge/GitHub-Raju--CS8-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Raju-CS8)
+
+<p align="right"><a href="#top">⬆ Back to top</a></p>
